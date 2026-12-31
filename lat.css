@@ -8,7 +8,7 @@ main{flex:1;min-height:0;display:grid;place-items:center;perspective:2400px;over
 .mat.sau{transform:rotateY(180deg);background:linear-gradient(90deg,#fff 55%,#e3dcef 88%,#cfc4e2)}
 .mat img{pointer-events:none;width:100%;height:100%;display:block}
 .mat button{position:absolute;background:none;border:0;border-radius:12px;cursor:pointer;padding:0;touch-action:manipulation}
-.mat button.keu{box-shadow:0 0 0 4px #ff9f1c;background:#ffb70326}
+.mat button::after{content:"";position:absolute;inset:-4px -3px}.mat button.keu{box-shadow:0 0 0 4px #ff9f1c;background:#ffb70326}
 .mat button{transition:transform .16s,box-shadow .16s}.mat button.noi{transform:scale(var(--to));z-index:3;background-color:#fff;background-repeat:no-repeat;box-shadow:0 0 0 3px #ffb703,0 8px 22px #3a1d5a59}.mat button.noi.keu{box-shadow:0 0 0 5px #ff9f1c,0 8px 22px #3a1d5a59}
 header{display:flex;gap:10px;align-items:center;padding:8px 12px 0;font-size:17px}header a,header button{font:600 16px 'Segoe UI',system-ui,sans-serif;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:#fff;color:#5b2a86;text-decoration:none;display:flex;align-items:center;white-space:nowrap;cursor:pointer}header b{flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}[hidden]{display:none!important}
 nav{display:flex;gap:10px;justify-content:center;align-items:center;padding:10px}
@@ -27,5 +27,5 @@ dialog h1{font-size:24px;margin-bottom:14px}
 #bao{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#1d2347;color:#fff;padding:12px 18px;border-radius:14px;font-size:17px;width:max-content;max-width:92vw}
 #thoat{display:none}.toan header{display:none}.toan #thoat{display:block}.to main,.ngang main{overflow:auto;place-items:start center;padding:8px 0}
 @media(min-aspect-ratio:1/1){.toan main{height:100%}.toan nav{position:fixed;inset:0;padding:0;pointer-events:none}.toan nav>*{position:absolute;pointer-events:auto}.toan #lui,.toan #toi{top:50%;transform:translateY(-50%);width:112px;min-height:112px;padding:0 6px;font-size:23px}.toan #lui{left:10px}.toan #toi{right:10px}.toan #so{left:40px;top:14px;font-size:22px}.toan #thoat{right:10px;top:10px;width:112px}.toan #to{right:10px;bottom:10px;width:112px;padding:0}.toan #choi{left:10px;bottom:10px;width:112px}}
-@media(max-width:700px){#full,body:not(.toan) #to{display:none}}
+@media(max-width:700px){nav{gap:8px;padding:10px 6px}nav button{padding:0 13px}#so{min-width:42px}#full,body:not(.toan) #to{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

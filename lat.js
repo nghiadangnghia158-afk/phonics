@@ -6,7 +6,7 @@ let anh=null,dungAnh=false;
 function timGiong(){if(!window.speechSynthesis)return;anh=speechSynthesis.getVoices().find(v=>/^en[-_]GB/i.test(v.lang));$('giong').hidden=!anh;$('giong').textContent=dungAnh?'Giọng: Anh-Anh của máy':'Giọng: trong sách'}
 if(window.speechSynthesis){speechSynthesis.addEventListener?.('voiceschanged',timGiong);setTimeout(timGiong,0)}
 $('giong').onclick=()=>{dungAnh=!dungAnh;timGiong()};
-function bao(t){$('bao').textContent=t;$('bao').hidden=false;clearTimeout(henBao);henBao=setTimeout(()=>$('bao').hidden=true,3000)}
+function bao(t,lau=3000){$('bao').textContent=t;$('bao').hidden=false;clearTimeout(henBao);henBao=setTimeout(()=>$('bao').hidden=true,lau)}
 function doc(k,nut){
   document.querySelectorAll('.keu').forEach(x=>x.classList.remove('keu'));
   if(window.speechSynthesis)speechSynthesis.cancel();
@@ -33,12 +33,13 @@ function mat(i,sau){
   return d;
 }
 function dung(){
-  const m=document.querySelector('main'),dt=DT.length>0&&Math.min(innerWidth,innerHeight)<600,ngang=dt&&innerWidth>innerHeight,toan=document.body.classList.contains('toan');
+  const m=document.querySelector('main'),toan=document.body.classList.contains('toan'),be=Math.min(innerWidth,innerHeight)<600,dt=DT.length>0&&(be||toan),ngang=dt&&be&&innerWidth>innerHeight; // trình chiếu cũng dùng bộ trang chữ to
   const W=m.clientWidth-(toan&&m.clientWidth>m.clientHeight?270:12),H=m.clientHeight-(toan?6:12);
   if(dt!==rong){const cu=T.length,dauTien=rong===undefined;rong=dt;T=dt?DT:TRANG;vt=dauTien?(location.hash==='#cuoi'?T.length-1:0):Math.round(vt/Math.max(1,cu-1)*(T.length-1));la=[];$('sach').innerHTML='';
     T.forEach((_,i)=>{const l=document.createElement('div');l.className='la';l.append(mat(i),mat(-1,true));$('sach').append(l);la.push(l)})}
+  if(ngang&&!document.body.classList.contains('ngang'))bao('Xoay dọc máy để xem cả trang',6000);
   document.body.classList.toggle('ngang',ngang);
-  const w=document.body.classList.contains('to')?Math.min(W,1500):ngang?Math.min(W,560):Math.min(W,H*210/297),h=w*297/210;
+  const w=document.body.classList.contains('to')?Math.min(W,dt?1000:1500):ngang?Math.min(W,560):Math.min(W,H*210/297),h=w*297/210;
   $('sach').style.width=w+'px';$('sach').style.height=h+'px';
   la.forEach(l=>{l.style.width=w+'px';l.style.height=h+'px'});ve();
 }
@@ -47,8 +48,11 @@ function ve(){
   $('lui').disabled=vt===0&&!TRUOC;$('toi').disabled=vt===la.length-1&&!SAU;$('so').textContent=(vt+1)+'/'+la.length;
 }
 // Lesson trước: vuốt ngược ở trang đầu thì về trang cuối của lesson trước
-const SO=+(location.pathname.match(/lesson-(\d+)/)||[])[1]||0,TRUOC=SO>1?'lesson-'+String(SO-1).padStart(2,'0')+'.html#cuoi':SO?'index.html#muc-luc':'';
-function lat(n){if(n<0&&vt===0&&TRUOC){location.href=TRUOC;return}const dau=0,cuoi=la.length-1;if(n>0&&vt===cuoi&&SAU){location.href=SAU;return}const m=Math.max(dau,Math.min(cuoi,vt+n));if(m!==vt){vt=m;may.pause();vung.scrollTop=0;ve()}}
+const SO=+(location.pathname.match(/lesson-(\d+)/)||[])[1]||0,TRUOC=SO>1?'lesson-'+String(SO-1).padStart(2,'0')+'.html#cuoi':SO?'alphabet.html#cuoi':'index.html#gioi-thieu';
+// Nhớ trên máy này: lesson đang học và lesson đã học tới trang cuối
+const hoc=(xong)=>{if(!SO)return;try{const h=JSON.parse(localStorage.getItem('phonics-hoc')||'{}');h.dang=SO;h.xong=h.xong||[];if(xong&&!h.xong.includes(SO))h.xong.push(SO);localStorage.setItem('phonics-hoc',JSON.stringify(h))}catch{}};
+hoc();$('choi').textContent='Play game';
+function lat(n){if(n<0&&vt===0&&TRUOC){location.href=TRUOC;return}const dau=0,cuoi=la.length-1;if(n>0&&vt===cuoi&&SAU){location.href=SAU;return}const m=Math.max(dau,Math.min(cuoi,vt+n));if(m!==vt){vt=m;if(n>0&&m===cuoi)hoc(true);may.pause();vung.scrollTop=0;ve()}}
 $('toi').onclick=()=>lat(1);$('lui').onclick=()=>lat(-1);
 addEventListener('keydown',e=>{if($('hop').open)return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();lat(1)}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();lat(-1)}if(e.key==='Escape'&&!document.fullscreenElement)toanMan(false)});
 // Vuốt lật trang như sách truyện: trang giấy xoay theo ngón tay hoặc chuột
@@ -72,7 +76,7 @@ function phong(b){document.body.classList.toggle('to',b);$('to').textContent=b?'
 $('full').onclick=()=>toanMan(true);$('thoat').onclick=()=>toanMan(false);$('to').onclick=()=>phong(!document.body.classList.contains('to'));
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('toan'))toanMan(false)});
 if(nho()){document.body.classList.add('toan');addEventListener('click',()=>{if(document.body.classList.contains('toan')&&!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})},{once:true})}
-try{if(!sessionStorage.getItem('vuot')){sessionStorage.setItem('vuot','1');bao('Vuốt trang sang trái để lật')}}catch{}
+try{if(!sessionStorage.getItem('vuot')){sessionStorage.setItem('vuot','1');bao((matchMedia('(pointer:coarse)').matches?'Chạm':'Bấm')+' vào chữ hoặc tranh để nghe. Vuốt để lật trang.',6000)}}catch{}
 dung();new ResizeObserver(dung).observe(vung);addEventListener('resize',dung);
 // Trò chơi: 6 lượt, nghe rồi chọn 1 trong 3 từ
 let luot,diem,cau,ds,TU;
