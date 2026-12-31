@@ -1,6 +1,6 @@
 const $=x=>document.getElementById(x);
-// Số trang của bảng chữ cái và 48 lesson, để hiện số trang tính theo cả cuốn (dien_thoai.py tự ghi)
-const SO_A4=[1,...Array(48).fill(2)],SO_DT=[7,7,8,8,9,9,9,9,9,9,9,9,9,9,9,9,9,8,8,9,8,9,9,9,9,9,9,9,9,9,9,8,10,9,8,8,8,8,8,9,9,8,9,9,8,9,8,7,6];
+// Số trang của bảng chữ cái và 50 lesson, để hiện số trang tính theo cả cuốn (dien_thoai.py tự ghi)
+const SO_A4=[1,...Array(50).fill(2)],SO_DT=[7,7,8,8,9,9,9,9,9,9,9,9,9,9,9,9,9,8,8,9,8,9,9,9,9,9,9,9,9,9,9,8,10,9,8,8,8,8,8,9,9,8,9,9,8,9,7,7,9,7,6];
 let T=TRANG,vt=0,la=[],rong,henBao;
 const may=new Audio();
 // Máy nào có giọng Anh-Anh thì cho chọn; mặc định vẫn là tiếng trong sách
@@ -83,17 +83,24 @@ dung();new ResizeObserver(dung).observe(vung);addEventListener('resize',dung);
 // Trò chơi: 6 lượt, nghe rồi chọn 1 trong 3 từ
 let luot,diem,cau,ds,TU;
 const tron=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const KHEN=['Yeah!','Great job!','Excellent!'];
+// Tiếng khen, tiếng báo sai (khen-1..4.mp3, sai.mp3); phát xong thì làm tiếp, máy không phát được vẫn chạy tiếp
+function phat(ten,xong){let da=false;const x=()=>{if(da)return;da=true;clearTimeout(h);xong?.()},h=setTimeout(x,4500);may.onended=x;may.src=ten+'.mp3';may.play().catch(e=>{if(e.name!=='AbortError')setTimeout(x,900)})}
+function phao(so){let o=$('phaos');if(!o){o=document.createElement('div');o.id='phaos';$('hop').append(o)}
+  const im=matchMedia('(prefers-reduced-motion:reduce)').matches; // máy tắt chuyển động: pháo giấy đứng yên rồi mờ đi
+  for(let i=0;i<so;i++){const p=document.createElement('i');p.className=im?'phao im':'phao';p.style.cssText=`${im?`top:${Math.random()*96}%;`:''}left:${Math.random()*100}%;background:${['#ffb703','#ef476f','#06b48a','#3a86ff','#8338ec'][i%5]};--x:${Math.random()*160-80}px;--q:${Math.random()*900-450}deg;animation-delay:${Math.random()*.35}s`;p.onanimationend=()=>p.remove();o.append(p)}}
+let van=0; // đổi khi đóng hoặc chơi lại, để tiếng cũ không nhảy câu mới
 function cauMoi(){
-  $('the').innerHTML='';
-  if(luot===ds.length){$('td').textContent='Con đúng ngay '+diem+'/'+ds.length+' từ';$('loi').textContent=diem>=ds.length-1?'Giỏi quá!':'Con nghe và ghép lại từng âm nhé.';$('lai').textContent='Chơi lại';return}
+  $('the').innerHTML='';$('hop').classList.toggle('het',luot===ds.length);
+  if(luot===ds.length){$('td').innerHTML='Con đúng ngay '+diem+'/'+ds.length+' từ<span class="sao" aria-hidden="true">'+'★'.repeat(diem)+'<i>'+'★'.repeat(ds.length-diem)+'</i></span>';const gioi=diem>=ds.length-1;$('loi').textContent=gioi?'Hooray! Well done! Giỏi quá!':'Good try! Con chơi lại để đúng nhiều hơn nhé.';$('lai').textContent='Chơi lại';if(gioi){phat('khen-4');phao(60)}return}
   cau=ds[luot];let sai=false;$('td').textContent='Nghe và chọn ('+(luot+1)+'/'+ds.length+')';$('loi').textContent='';
   for(const w of tron([cau,...tron(TU.filter(x=>x!==cau)).slice(0,2)])){const b=document.createElement('button');const a=new Image();a.src='data:image/webp;base64,'+CHU[w];a.alt=w;b.append(a);
-    b.onclick=()=>{if(w===cau){b.className='dung';$('loi').textContent='Đúng rồi!';if(!sai)diem++;[...$('the').children].forEach(x=>x.disabled=true);luot++;setTimeout(()=>$('hop').open&&cauMoi(),900)}
-      else{sai=true;b.className='sai';b.disabled=true;$('loi').textContent='Chưa đúng, con nghe lại nhé.';doc(cau)}};$('the').append(b)}
+    b.onclick=()=>{const v=van,k=luot%3;if(w===cau){b.className='dung';$('loi').textContent=KHEN[k]+' Đúng rồi!';if(!sai)diem++;[...$('the').children].forEach(x=>x.disabled=true);luot++;phao(24);phat('khen-'+(k+1),()=>v===van&&$('hop').open&&cauMoi())}
+      else{sai=true;b.className='sai';b.disabled=true;$('loi').textContent='Uh-oh! Try again! Con nghe lại nhé.';const c=luot;phat('sai',()=>v===van&&c===luot&&$('hop').open&&doc(cau))}};$('the').append(b)}
   doc(cau);
 }
-function choi(){TU=TRANG[0].tu;luot=diem=0;ds=tron(TU).slice(0,6);$('lai').textContent='Nghe lại';cauMoi()}
+function choi(){van++;TU=TRANG[0].tu;luot=diem=0;ds=tron(TU).slice(0,6);$('lai').textContent='Nghe lại';cauMoi()}
 $('choi').onclick=()=>{$('hop').showModal();choi()};
-$('lai').onclick=()=>luot===ds.length?choi():doc(cau);
+$('lai').onclick=()=>luot===ds.length?choi():$('the').querySelector('.dung')||doc(cau);
 $('dong').onclick=()=>$('hop').close();
-$('hop').onclose=()=>{may.pause()};
+$('hop').onclose=()=>{van++;may.pause();document.querySelectorAll('.phao').forEach(x=>x.remove())};
