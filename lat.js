@@ -1,4 +1,6 @@
 const $=x=>document.getElementById(x);
+// Số trang của bảng chữ cái và 48 lesson, để hiện số trang tính theo cả cuốn (dien_thoai.py tự ghi)
+const SO_A4=[1,...Array(48).fill(2)],SO_DT=[7,7,8,8,9,9,9,9,9,9,9,9,9,9,9,9,9,8,8,9,8,9,9,9,9,9,9,9,9,9,9,8,10,9,8,8,8,8,8,9,9,8,9,9,8,9,8,7,6];
 let T=TRANG,vt=0,la=[],rong,henBao;
 const may=new Audio();
 // Máy nào có giọng Anh-Anh thì cho chọn; mặc định vẫn là tiếng trong sách
@@ -45,7 +47,7 @@ function dung(){
 }
 function ve(){
   la.forEach((l,i)=>{const da=i<vt;l.classList.toggle('lat',da);l.style.zIndex=la.length-i;l.children[0].inert=i!==vt;l.style.visibility=i===vt||i===vt+1?'visible':'hidden'});
-  $('lui').disabled=vt===0&&!TRUOC;$('toi').disabled=vt===la.length-1&&!SAU;$('so').textContent=(vt+1)+'/'+la.length;
+  $('lui').disabled=vt===0&&!TRUOC;$('toi').disabled=vt===la.length-1&&!SAU;const D=rong?SO_DT:SO_A4,tr=D.slice(0,SO).reduce((a,b)=>a+b,0)+vt+1;$('so').innerHTML='<small>Trang</small> '+tr+'/'+D.reduce((a,b)=>a+b,0);
 }
 // Lesson trước: vuốt ngược ở trang đầu thì về trang cuối của lesson trước
 const SO=+(location.pathname.match(/lesson-(\d+)/)||[])[1]||0,TRUOC=SO>1?'lesson-'+String(SO-1).padStart(2,'0')+'.html#cuoi':SO?'alphabet.html#cuoi':'index.html#gioi-thieu';
